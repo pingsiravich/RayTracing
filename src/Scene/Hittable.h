@@ -4,11 +4,14 @@
 #include "Core/Ray.h"
 #include "Scene/Interval.h"
 
+class Material;
+
 class HitRecord
 {
 	public:
 		glm::vec3 point;
 		glm::vec3 normal;
+		std::shared_ptr<Material> material;
 		float t;
 		bool frontFace;
 		inline void SetFaceNormal(const Ray& r, const glm::vec3& outwardNormal)
@@ -28,8 +31,8 @@ class Hittable
 class Sphere : public Hittable
 {
 	public:
-		Sphere(const glm::vec3& center, float radius)
-			: m_Center(center), m_Radius(radius) 
+		Sphere(const glm::vec3& center, float radius, std::shared_ptr<Material> material)
+			: m_Center(center), m_Radius(radius), m_Material(material)
 		{
 		}
 		virtual bool Hit(const Ray& r, Interval interval, HitRecord& rec) const override
@@ -56,12 +59,14 @@ class Sphere : public Hittable
 			rec.point = r.At(rec.t);
 			glm::vec3 outwardNormal = (rec.point - m_Center) / m_Radius;
 			rec.SetFaceNormal(r, outwardNormal);
+			rec.material = m_Material;
 			return true;
 		}
 
 	private:
 		glm::vec3 m_Center;
 		float m_Radius;
+		std::shared_ptr<Material> m_Material;
 };
 
 class HittableList : public Hittable

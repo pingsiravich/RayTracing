@@ -24,5 +24,5 @@ class CPURayTracer
 		float m_AspectRatio = 1.0f;
 		float m_FocalLength = 1.0f;
 		glm::vec3 m_CameraCenter = glm::vec3(0.0f);
-
+		std::vector<uint32_t> m_Rows;
 };

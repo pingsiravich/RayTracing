@@ -4,15 +4,17 @@
 #include <random>
 #include <glm/glm.hpp>
 
-static std::uniform_real_distribution<float> distribution(0.0f, 1.0f);
-static std::mt19937 generator;
-
 const float pi = 3.14159265f;
 const float infinity = std::numeric_limits<float>::infinity();
 
 inline float DegreesToRadians(float degrees) { return degrees * pi / 180.0f; }
 inline float RadiansToDegrees(float radians) { return radians * 180.0f / pi; }
-inline float Random() { return distribution(generator); }
+inline float Random() 
+{ 
+	thread_local std::uniform_real_distribution<float> distribution(0.0f, 1.0f);
+	thread_local std::mt19937 generator;
+	return distribution(generator); 
+}
 inline float Random(float min, float max) { return min + (max - min) * Random(); }
 inline glm::vec3 RandomVec3() { return glm::vec3(Random(), Random(), Random()); }
 inline glm::vec3 RandomVec3(float min, float max) { return glm::vec3(Random(min, max), Random(min, max), Random(min, max)); }

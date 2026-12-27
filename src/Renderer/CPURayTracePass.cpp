@@ -1,4 +1,7 @@
 #include "CPURayTracePass.h"
+
+#include <algorithm>
+#include <execution>
 #include <glm/gtc/packing.hpp>
 
 static constexpr VkFormat RAY_TRACE_FORMAT = VK_FORMAT_R16G16B16A16_SFLOAT;
@@ -27,7 +30,10 @@ void CPURayTracePass::Record(VkCommandBuffer cmd, uint32_t frameIndex)
 
 	const Buffer& staging = m_Staging[frameIndex];
 	uint64_t* data = reinterpret_cast<uint64_t*>(staging.Mapped());
-	for (size_t i = 0; i < image.pixels.size(); ++i)
-		data[i] = glm::packHalf4x16(glm::vec4(image.pixels[i], 1.0f));
+	std::transform(std::execution::par, image.pixels.begin(), image.pixels.end(), data,
+		[](const glm::vec3& c)
+	{
+		return glm::packHalf4x16(glm::vec4(c, 1.0f));
+	});
 	m_OutputTexture.Upload(cmd, staging.Handle());
 }

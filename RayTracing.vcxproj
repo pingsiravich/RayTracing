@@ -196,6 +196,7 @@
     <ClInclude Include="src\Scene\Common.h" />
     <ClInclude Include="src\Scene\Hittable.h" />
     <ClInclude Include="src\Scene\Interval.h" />
+    <ClInclude Include="src\Scene\Material.h" />
     <ClInclude Include="src\Scene\RenderSetting.h" />
     <ClInclude Include="src\Scene\Scene.h" />
     <ClInclude Include="src\Vulkan\Buffer.h" />
