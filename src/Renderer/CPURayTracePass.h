@@ -22,7 +22,7 @@ class CPURayTracePass
     private:
         Scene m_Scene;
         Camera m_Camera;
-        //Image m_Image;
+		bool m_ResetAccumulation = true;
         Texture m_OutputTexture;
         std::array<Buffer, MAX_FRAMES_IN_FLIGHT> m_Staging;
         CPURayTracer m_RayTracer;

@@ -1,5 +1,9 @@
 #pragma once
 
+#include <mutex>
+#include <vector>
+#include <thread>
+
 #include "Core/Image.h"
 #include "Scene/RenderSetting.h"
 #include "Scene/Scene.h"
@@ -14,15 +18,19 @@ class CPURayTracer
 		void Start(const Scene& scene, const Camera& camera);
 		void Stop();
 
-		const Image& GetLastImage() const { return m_LastImage; }
+		const Image* LatestImage();
 
 	private:
-		RenderSetting m_RenderSetting;
-		Image m_LastImage;
+		void Run(std::stop_token stopToken, const Scene& scene, const Camera& camera);
 
-		// For Ray Tracing
-		float m_AspectRatio = 1.0f;
-		float m_FocalLength = 1.0f;
-		glm::vec3 m_CameraCenter = glm::vec3(0.0f);
+		RenderSetting m_RenderSetting;
+		Image m_Back;
+		Image m_Front;
+
+		std::mutex m_Mutex;
+		Image m_Latest;
+		bool m_HasNewImage = false;
+		
+		std::jthread m_Worker;
 		std::vector<uint32_t> m_Rows;
 };

@@ -4,6 +4,7 @@
 #include <algorithm>
 #include <execution>
 #include <numeric>
+#include <glm/gtc/packing.hpp>
 
 #include "Core/Ray.h"
 #include "Scene/Hittable.h"
@@ -33,36 +34,71 @@ namespace
 }
 
 CPURayTracer::CPURayTracer(const RenderSetting& renderSetting)
-	: m_RenderSetting(renderSetting), 
-	m_LastImage{ renderSetting.width, renderSetting.height, std::vector<glm::vec3>(renderSetting.width * renderSetting.height) },
+	: m_RenderSetting(renderSetting),
+	m_Back { renderSetting.width, renderSetting.height, std::vector<uint64_t>(renderSetting.width * renderSetting.height) },
+	m_Front { renderSetting.width, renderSetting.height, std::vector<uint64_t>(renderSetting.width * renderSetting.height) },
+	m_Latest { renderSetting.width, renderSetting.height, std::vector<uint64_t>(renderSetting.width * renderSetting.height) },
 	m_Rows(m_RenderSetting.height)
 {
 	std::iota(m_Rows.begin(), m_Rows.end(), 0u);
 }
 CPURayTracer::~CPURayTracer()
 {
-
+	Stop();
 }
 
 void CPURayTracer::Start(const Scene& scene, const Camera& camera)
 {
-	const RayGenerator rays(camera, m_RenderSetting.width, m_RenderSetting.height);
-
-	std::for_each(std::execution::par, m_Rows.begin(), m_Rows.end(), [&](uint32_t y)
+	Stop();
+	m_Worker = std::jthread([this, scene, camera](std::stop_token stopToken)
 		{
-			for (uint32_t x = 0; x < m_RenderSetting.width; ++x)
-			{
-				uint32_t pixelIndex = y * m_RenderSetting.width + x;
-				glm::vec3 pixelColor = glm::vec3(0.0f);
-				for (uint32_t sample = 0; sample < m_RenderSetting.samples; sample++)
-				{
-					pixelColor += Trace(rays.GetRay(static_cast<float>(x), static_cast<float>(y)), m_RenderSetting.maxDepth, scene.World());
-				}
-				m_LastImage.pixels[pixelIndex] = pixelColor / static_cast<float>(m_RenderSetting.samples);
-			}
+			Run(stopToken, scene, camera);
 		});
 }
 void CPURayTracer::Stop()
 {
+	if (!m_Worker.joinable())
+		return;
+	m_Worker.request_stop();
+	m_Worker.join();
+}
 
+const Image* CPURayTracer::LatestImage()
+{
+	std::lock_guard<std::mutex> lock(m_Mutex);
+	if (!m_HasNewImage)
+		return nullptr;
+	std::swap(m_Front, m_Latest);
+	m_HasNewImage = false;
+	return &m_Front;
+}
+
+void CPURayTracer::Run(std::stop_token stopToken, const Scene& scene, const Camera& camera)
+{
+	const RayGenerator rays(camera, m_RenderSetting.width, m_RenderSetting.height);
+	std::vector<glm::vec3> sumColor(m_RenderSetting.width * m_RenderSetting.height, glm::vec3(0.0f));
+
+	for (size_t pass = 1; pass <= m_RenderSetting.samples; pass++)
+	{
+		std::for_each(std::execution::par, m_Rows.begin(), m_Rows.end(), [&](uint32_t y)
+			{
+				for (size_t x = 0; x < m_RenderSetting.width; ++x)
+				{
+					const size_t pixelIndex = y * m_RenderSetting.width + x;
+					sumColor[pixelIndex] += Trace(rays.GetRay(static_cast<float>(x), static_cast<float>(y)), m_RenderSetting.maxDepth, scene.World());
+
+					glm::vec3 color = sumColor[pixelIndex] / static_cast<float>(pass);
+					m_Back.pixels[pixelIndex] = glm::packHalf4x16(glm::vec4(color, 1.0f));
+				}
+			});
+
+		{
+			std::lock_guard<std::mutex> lock(m_Mutex);
+			std::swap(m_Back, m_Latest);
+			m_HasNewImage = true;
+		}
+
+		if (stopToken.stop_requested())
+			return;
+	}
 }

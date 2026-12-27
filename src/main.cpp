@@ -23,7 +23,7 @@ int main()
 {
 	try
 	{
-		Window window(1920, 1080, "CPU Ray Tracer");
+		Window window(1920, 1080, "RayTracing");
 		Renderer renderer(window, RenderSetting{}, CreateScene(), Camera{});
 
 		while (!window.ShouldClose())
