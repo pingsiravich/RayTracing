@@ -7,19 +7,21 @@
 
 namespace
 {
-	glm::vec3 Trace(const Ray& r, const HittableList& world)
+	glm::vec3 Trace(const Ray& r, uint32_t depth, const HittableList& world)
 	{
+		if (depth <= 0)
+			return glm::vec3(0.0f, 0.0f, 0.0f);
+
 		HitRecord rec;
-		if (world.Hit(r, Interval(0, infinity), rec))
+		if (world.Hit(r, Interval(0.001f, infinity), rec))
 		{
-			return 0.5f * glm::vec3(rec.normal.x + 1.0f, rec.normal.y + 1.0f, rec.normal.z + 1.0f);
+			glm::vec3 direction = RandomOnHemisphere(rec.normal);
+			return 0.5f * Trace(Ray(rec.point, direction), depth - 1, world);
 		}
-		else
-		{
-			glm::vec3 unitDirection = glm::normalize(r.Direction());
-			float a = 0.5f * (unitDirection.y + 1.0f);
-			return (1.0f - a) * glm::vec3(1.0f) + a * glm::vec3(0.5f, 0.7f, 1.0f);
-		}
+
+		glm::vec3 unitDirection = glm::normalize(r.Direction());
+		float a = 0.5f * (unitDirection.y + 1.0f);
+		return (1.0f - a) * glm::vec3(1.0f) + a * glm::vec3(0.5f, 0.7f, 1.0f);
 	}
 }
 
@@ -50,8 +52,7 @@ void CPURayTracer::Start(const Scene& scene, const Camera& camera)
 			glm::vec3 pixelColor = glm::vec3(0.0f);
 			for (uint32_t sample = 0; sample < m_RenderSetting.samples; sample++)
 			{
-				//std::cout << sample << "\n";
-				pixelColor += Trace(rays.GetRay(static_cast<float>(x), static_cast<float>(y)), world);
+				pixelColor += Trace(rays.GetRay(static_cast<float>(x), static_cast<float>(y)), m_RenderSetting.maxDepth, world);
 			}
 			m_LastImage.pixels[pixelIndex] = pixelColor / static_cast<float>(m_RenderSetting.samples);
 		}

@@ -2,6 +2,7 @@
 
 #include <limits>
 #include <random>
+#include <glm/glm.hpp>
 
 static std::uniform_real_distribution<float> distribution(0.0f, 1.0f);
 static std::mt19937 generator;
@@ -13,3 +14,23 @@ inline float DegreesToRadians(float degrees) { return degrees * pi / 180.0f; }
 inline float RadiansToDegrees(float radians) { return radians * 180.0f / pi; }
 inline float Random() { return distribution(generator); }
 inline float Random(float min, float max) { return min + (max - min) * Random(); }
+inline glm::vec3 RandomVec3() { return glm::vec3(Random(), Random(), Random()); }
+inline glm::vec3 RandomVec3(float min, float max) { return glm::vec3(Random(min, max), Random(min, max), Random(min, max)); }
+inline glm::vec3 RandomUnitVector() 
+{
+	while (true) 
+	{
+		glm::vec3 p = RandomVec3(-1.0f, 1.0f);
+		float lengthSquared = glm::dot(p, p);
+		if (1e-6 < lengthSquared && lengthSquared <= 1.0f)
+			return p / sqrt(lengthSquared);
+	}
+}
+inline glm::vec3 RandomOnHemisphere(const glm::vec3& normal)
+{
+	glm::vec3 onUnitSphere = RandomUnitVector();
+	if (glm::dot(onUnitSphere, normal) > 0.0f)
+		return onUnitSphere;
+	else
+		return -onUnitSphere;
+}
