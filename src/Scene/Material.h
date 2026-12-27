@@ -55,3 +55,39 @@ class Metal : public Material
 		glm::vec3 m_Albedo;
 		float m_Fuzz;
 };
+
+class Dielectric : public Material
+{
+	public:
+		Dielectric(float refractiveIndex)
+			: m_RefractiveIndex(refractiveIndex)
+		{
+		}
+		virtual bool Scatter(const Ray& rayIn, const HitRecord& hitRecord, glm::vec3& color, Ray& scatter) const override
+		{
+			color = glm::vec3(1.0f);
+			float refractionRatio = hitRecord.frontFace ? (1.0f / m_RefractiveIndex) : m_RefractiveIndex;
+
+			glm::vec3 unitDirection = glm::normalize(rayIn.Direction());
+			float cosTheta = std::min(glm::dot(-unitDirection, hitRecord.normal), 1.0f);
+			float sinTheta = sqrt(1.0f - cosTheta * cosTheta);
+			
+			bool cannotRefract = refractionRatio * sinTheta > 1.0f;
+			glm::vec3 direction;
+			if (cannotRefract || Reflectance(cosTheta, refractionRatio) > Random())
+				direction = glm::reflect(unitDirection, hitRecord.normal);
+			else
+				direction = glm::refract(unitDirection, hitRecord.normal, refractionRatio);
+
+			scatter = Ray(hitRecord.point, direction);
+			return true;
+		}
+	private:
+		float m_RefractiveIndex;
+		static float Reflectance(float cosine, float refIdx)
+		{
+			float r0 = (1.0f - refIdx) / (1.0f + refIdx);
+			r0 = r0 * r0;
+			return r0 + (1.0f - r0) * pow((1.0f - cosine), 5.0f);
+		}
+};

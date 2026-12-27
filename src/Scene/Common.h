@@ -36,3 +36,12 @@ inline glm::vec3 RandomOnHemisphere(const glm::vec3& normal)
 	else
 		return -onUnitSphere;
 }
+inline glm::vec3 RandomInUnitDisk()
+{
+	while (true)
+	{
+		glm::vec3 p = glm::vec3(Random(-1.0f, 1.0f), Random(-1.0f, 1.0f), 0.0f);
+		if (glm::dot(p, p) < 1.0f)
+			return p;
+	}
+}

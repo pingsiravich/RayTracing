@@ -6,25 +6,67 @@
 
 static Scene CreateScene()
 {
-	auto ground = std::make_shared<Lambertian>(glm::vec3(0.8f, 0.8f, 0.0f));
-	auto center = std::make_shared<Lambertian>(glm::vec3(0.1f, 0.2f, 0.5f));
-	auto left = std::make_shared<Metal>(glm::vec3(0.8f, 0.8f, 0.8f), 0.3f);
-	auto right = std::make_shared<Metal>(glm::vec3(0.8f, 0.6f, 0.2f), 1.0f);
+    Scene scene;
 
-	Scene scene;
-	scene.Add(std::make_shared<Sphere>(glm::vec3(0.0f, -100.5f, -1.0f), 100.0f, ground));
-	scene.Add(std::make_shared<Sphere>(glm::vec3(0.0f, 0.0f, -1.2f), 0.5f, center));
-	scene.Add(std::make_shared<Sphere>(glm::vec3(-1.0f, 0.0f, -1.0f), 0.5f, left));
-	scene.Add(std::make_shared<Sphere>(glm::vec3(1.0f, 0.0f, -1.0f), 0.5f, right));
-	return scene;
+    auto ground_material = std::make_shared<Lambertian>(glm::vec3(0.5, 0.5, 0.5));
+    scene.Add(make_shared<Sphere>(glm::vec3(0, -1000, 0), 1000, ground_material));
+
+    for (int a = -11; a < 11; a++) {
+        for (int b = -11; b < 11; b++) {
+            auto choose_mat = Random();
+            glm::vec3 center(a + 0.9 * Random(), 0.2, b + 0.9 * Random());
+
+            if (glm::length(center - glm::vec3(4, 0.2, 0)) > 0.9) 
+            {
+                std::shared_ptr<Material> sphere_material;
+
+                if (choose_mat < 0.8) {
+                    // diffuse
+                    auto albedo = RandomVec3() * RandomVec3();
+                    sphere_material = std::make_shared<Lambertian>(albedo);
+                    scene.Add(std::make_shared<Sphere>(center, 0.2, sphere_material));
+                }
+                else if (choose_mat < 0.95) {
+                    // metal
+                    auto albedo = RandomVec3(0.5, 1);
+                    auto fuzz = Random(0, 0.5);
+                    sphere_material = std::make_shared<Metal>(albedo, fuzz);
+                    scene.Add(std::make_shared<Sphere>(center, 0.2, sphere_material));
+                }
+                else {
+                    // glass
+                    sphere_material = std::make_shared<Dielectric>(1.5);
+                    scene.Add(std::make_shared<Sphere>(center, 0.2, sphere_material));
+                }
+            }
+        }
+    }
+
+    auto material1 = std::make_shared<Dielectric>(1.5);
+    scene.Add(std::make_shared<Sphere>(glm::vec3(0, 1, 0), 1.0, material1));
+
+    auto material2 = std::make_shared<Lambertian>(glm::vec3(0.4, 0.2, 0.1));
+    scene.Add(std::make_shared<Sphere>(glm::vec3(-4, 1, 0), 1.0, material2));
+
+    auto material3 = std::make_shared<Metal>(glm::vec3(0.7, 0.6, 0.5), 0.0);
+    scene.Add(std::make_shared<Sphere>(glm::vec3(4, 1, 0), 1.0, material3));
+
+    return scene;
 }
+static Camera CreateCamera()
+{
+	return Camera(glm::vec3(13.0f, 2.0f, 3.0f), glm::vec3(0.0f, 0.0f, 0.0f), 20.0f);
+}
+
+const uint32_t IMG_WIDTH = 1920;
+const uint32_t IMG_HEIGHT = 1080;
 
 int main()
 {
 	try
 	{
-		Window window(1920, 1080, "RayTracing");
-		Renderer renderer(window, RenderSetting{}, CreateScene(), Camera{});
+		Window window(IMG_WIDTH, IMG_HEIGHT, "RayTracing");
+		Renderer renderer(window, RenderSetting{ .width = IMG_WIDTH, .height = IMG_HEIGHT }, CreateScene(), CreateCamera());
 
 		while (!window.ShouldClose())
 		{
