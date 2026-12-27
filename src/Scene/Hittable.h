@@ -11,7 +11,7 @@ class HitRecord
 	public:
 		glm::vec3 point;
 		glm::vec3 normal;
-		std::shared_ptr<Material> material;
+		const Material* material = nullptr;
 		float t;
 		bool frontFace;
 		inline void SetFaceNormal(const Ray& r, const glm::vec3& outwardNormal)
@@ -59,7 +59,7 @@ class Sphere : public Hittable
 			rec.point = r.At(rec.t);
 			glm::vec3 outwardNormal = (rec.point - m_Center) / m_Radius;
 			rec.SetFaceNormal(r, outwardNormal);
-			rec.material = m_Material;
+			rec.material = m_Material.get();
 			return true;
 		}
 
