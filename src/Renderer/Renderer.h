@@ -2,6 +2,7 @@
 
 #include "Renderer/CPURayTracePass.h"
 #include "Renderer/FrameData.h"
+#include "Renderer/ImGuiLayer.h"
 #include "Vulkan/Pipeline.h"
 #include "Vulkan/Swapchain.h"
 
@@ -16,6 +17,7 @@ class Renderer
 
         void SetScene(const Scene& scene) { m_RayTracePass.SetScene(scene); }
         void SetCamera(const Camera& camera) { m_RayTracePass.SetCamera(camera); }
+        void BeginUI() { m_ImGuiLayer.BeginFrame(); }
         void DrawFrame();
     
     private:
@@ -35,4 +37,6 @@ class Renderer
 		VkDescriptorSet m_DescriptorSet = VK_NULL_HANDLE;
         std::array<FrameData, MAX_FRAMES_IN_FLIGHT> m_Frames;
         uint32_t m_CurrentFrame = 0;
+
+		ImGuiLayer m_ImGuiLayer;
 };

@@ -3,6 +3,7 @@
 
 #include "Renderer/Renderer.h"
 #include "Scene/Material.h"
+#include <imgui/imgui.h>
 
 static Scene CreateScene()
 {
@@ -80,6 +81,8 @@ int main()
 				continue;
 			}
 
+            renderer.BeginUI();
+            ImGui::ShowDemoWindow();
 			renderer.DrawFrame();
 		}
 	}

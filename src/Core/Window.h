@@ -25,6 +25,7 @@ class Window
 			return size.width == 0 || size.height == 0;
 		}
 		
+		GLFWwindow* Handle() const { return m_Window; }
 		VkExtent2D FramebufferSize() const;
 		bool ConsumeResized() { return std::exchange(m_Resized, false); }
 		VkSurfaceKHR CreateSurface(VkInstance instance) const;

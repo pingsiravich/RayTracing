@@ -1,5 +1,6 @@
 #include "Renderer.h"
 #include "Vulkan/VulkanUtils.h"
+#include <imgui/imgui.h>
 
 static const std::vector<VkDescriptorSetLayoutBinding> presentBindings = {
 	{ 0, VK_DESCRIPTOR_TYPE_COMBINED_IMAGE_SAMPLER, 1, VK_SHADER_STAGE_FRAGMENT_BIT, nullptr }
@@ -11,6 +12,7 @@ Renderer::Renderer(Window& window, const RenderSetting& renderSettings, const Sc
 	, m_Swapchain(m_VulkanContext, window)
 	, m_Pipeline(m_VulkanContext, m_Swapchain.RenderPass(), "Shaders/vert.spv", "Shaders/frag.spv", presentBindings)
 	, m_RayTracePass(m_VulkanContext, renderSettings)
+	, m_ImGuiLayer(m_VulkanContext, window, m_Swapchain.RenderPass())
 {
 	CreateFrames();
 	CreateDescriptorSet();
@@ -30,6 +32,8 @@ Renderer::~Renderer()
 
 void Renderer::DrawFrame()
 {
+	ImGui::Render();
+
 	const FrameData& frame = m_Frames[m_CurrentFrame];
 	vkWaitForFences(m_VulkanContext.Device(), 1, &frame.inFlightFence, VK_TRUE, UINT64_MAX);
 
@@ -145,6 +149,8 @@ void Renderer::RecordCommand(const FrameData& frame, uint32_t imageIndex)
 	vkCmdSetScissor(frame.cmd, 0, 1, &scissor);
 	m_Pipeline.Bind(frame.cmd, m_DescriptorSet);
 	vkCmdDraw(frame.cmd, 3, 1, 0, 0);
+
+	m_ImGuiLayer.Record(frame.cmd);
 
 	vkCmdEndRenderPass(frame.cmd);
 	VK_CALL(vkEndCommandBuffer(frame.cmd));

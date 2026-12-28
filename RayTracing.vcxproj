@@ -76,7 +76,7 @@
       <SDLCheck>true</SDLCheck>
       <PreprocessorDefinitions>WIN32;_DEBUG;_CONSOLE;%(PreprocessorDefinitions)</PreprocessorDefinitions>
       <ConformanceMode>true</ConformanceMode>
-      <AdditionalIncludeDirectories>$(SolutionDir)src;$(SolutionDir)ExternalLib;$(SolutionDir)ExternalLib\GLFW\include;$(SolutionDir)ExternalLib\GLM;$(VULKAN_SDK)\include;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <AdditionalIncludeDirectories>$(SolutionDir)src;$(SolutionDir)ExternalLib;$(SolutionDir)ExternalLib\GLFW\include;$(SolutionDir)ExternalLib\GLM;$(SolutionDir)ExternalLib\imgui;$(VULKAN_SDK)\include;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
       <LanguageStandard>stdcpp20</LanguageStandard>
       <PrecompiledHeader>NotUsing</PrecompiledHeader>
       <PrecompiledHeaderFile>
@@ -100,7 +100,7 @@
       <SDLCheck>true</SDLCheck>
       <PreprocessorDefinitions>WIN32;NDEBUG;_CONSOLE;%(PreprocessorDefinitions)</PreprocessorDefinitions>
       <ConformanceMode>true</ConformanceMode>
-      <AdditionalIncludeDirectories>$(SolutionDir)src;$(SolutionDir)ExternalLib;$(SolutionDir)ExternalLib\GLFW\include;$(SolutionDir)ExternalLib\GLM;$(VULKAN_SDK)\include;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <AdditionalIncludeDirectories>$(SolutionDir)src;$(SolutionDir)ExternalLib;$(SolutionDir)ExternalLib\GLFW\include;$(SolutionDir)ExternalLib\GLM;$(SolutionDir)ExternalLib\imgui;$(VULKAN_SDK)\include;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
       <LanguageStandard>stdcpp20</LanguageStandard>
       <PrecompiledHeader>NotUsing</PrecompiledHeader>
       <PrecompiledHeaderFile>
@@ -123,7 +123,7 @@
       <PreprocessorDefinitions>_DEBUG;_CONSOLE;%(PreprocessorDefinitions)</PreprocessorDefinitions>
       <ConformanceMode>true</ConformanceMode>
       <MultiProcessorCompilation>true</MultiProcessorCompilation>
-      <AdditionalIncludeDirectories>$(SolutionDir)src;$(SolutionDir)ExternalLib;$(SolutionDir)ExternalLib\GLFW\include;$(SolutionDir)ExternalLib\GLM;$(VULKAN_SDK)\include;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <AdditionalIncludeDirectories>$(SolutionDir)src;$(SolutionDir)ExternalLib;$(SolutionDir)ExternalLib\GLFW\include;$(SolutionDir)ExternalLib\GLM;$(SolutionDir)ExternalLib\imgui;$(VULKAN_SDK)\include;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
       <LanguageStandard>stdcpp20</LanguageStandard>
       <PrecompiledHeader>NotUsing</PrecompiledHeader>
       <PrecompiledHeaderFile>
@@ -147,7 +147,7 @@
       <SDLCheck>true</SDLCheck>
       <PreprocessorDefinitions>NDEBUG;_CONSOLE;%(PreprocessorDefinitions)</PreprocessorDefinitions>
       <ConformanceMode>true</ConformanceMode>
-      <AdditionalIncludeDirectories>$(SolutionDir)src;$(SolutionDir)ExternalLib;$(SolutionDir)ExternalLib\GLFW\include;$(SolutionDir)ExternalLib\GLM;$(VULKAN_SDK)\include;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <AdditionalIncludeDirectories>$(SolutionDir)src;$(SolutionDir)ExternalLib;$(SolutionDir)ExternalLib\GLFW\include;$(SolutionDir)ExternalLib\GLM;$(SolutionDir)ExternalLib\imgui;$(VULKAN_SDK)\include;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
       <LanguageStandard>stdcpp20</LanguageStandard>
       <PrecompiledHeader>NotUsing</PrecompiledHeader>
       <PrecompiledHeaderFile>
@@ -164,12 +164,20 @@
     </PostBuildEvent>
   </ItemDefinitionGroup>
   <ItemGroup>
+    <ClCompile Include="ExternalLib\imgui\backends\imgui_impl_glfw.cpp" />
+    <ClCompile Include="ExternalLib\imgui\backends\imgui_impl_vulkan.cpp" />
+    <ClCompile Include="ExternalLib\imgui\imgui.cpp" />
+    <ClCompile Include="ExternalLib\imgui\imgui_demo.cpp" />
+    <ClCompile Include="ExternalLib\imgui\imgui_draw.cpp" />
+    <ClCompile Include="ExternalLib\imgui\imgui_tables.cpp" />
+    <ClCompile Include="ExternalLib\imgui\imgui_widgets.cpp" />
     <ClCompile Include="ExternalLib\stb\stb_image.cpp" />
     <ClCompile Include="src\Core\FileIO.cpp" />
     <ClCompile Include="src\Core\Window.cpp" />
     <ClCompile Include="src\main.cpp" />
     <ClCompile Include="src\RayTracer\CPURayTracer.cpp" />
     <ClCompile Include="src\Renderer\CPURayTracePass.cpp" />
+    <ClCompile Include="src\Renderer\ImGuiLayer.cpp" />
     <ClCompile Include="src\Renderer\Renderer.cpp" />
     <ClCompile Include="src\Vulkan\Buffer.cpp" />
     <ClCompile Include="src\Vulkan\Pipeline.cpp" />
@@ -191,6 +199,7 @@
     <ClInclude Include="src\RayTracer\CPURayTracer.h" />
     <ClInclude Include="src\Renderer\CPURayTracePass.h" />
     <ClInclude Include="src\Renderer\FrameData.h" />
+    <ClInclude Include="src\Renderer\ImGuiLayer.h" />
     <ClInclude Include="src\Renderer\Renderer.h" />
     <ClInclude Include="src\Scene\AABB.h" />
     <ClInclude Include="src\Scene\BVH.h" />

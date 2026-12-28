@@ -32,6 +32,8 @@ class VulkanContext
 		VulkanContext(VulkanContext&& other) = delete;
 		VulkanContext& operator=(VulkanContext&& other) = delete;
 
+		VkInstance Instance() const { return m_Instance; }
+		VkPhysicalDevice PhysicalDevice() const { return m_PhysicalDevice; }
 		VkDevice Device() const { return m_Device; }
 		VkSurfaceKHR Surface() const { return m_Surface; }
 		VkQueue GraphicsQueue() const { return m_GraphicsQueue; }
