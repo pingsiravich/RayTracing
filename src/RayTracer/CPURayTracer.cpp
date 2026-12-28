@@ -100,5 +100,7 @@ void CPURayTracer::Run(std::stop_token stopToken, const Scene& scene, const Came
 
 		if (stopToken.stop_requested())
 			return;
+
+		std::cout << "Pass " << pass << "/" << m_RenderSetting.samples << " completed." << std::endl;
 	}
 }

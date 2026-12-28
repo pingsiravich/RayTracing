@@ -18,6 +18,7 @@ inline float Random()
 inline float Random(float min, float max) { return min + (max - min) * Random(); }
 inline glm::vec3 RandomVec3() { return glm::vec3(Random(), Random(), Random()); }
 inline glm::vec3 RandomVec3(float min, float max) { return glm::vec3(Random(min, max), Random(min, max), Random(min, max)); }
+inline int RandomInt(int min, int max) { return static_cast<int>(Random(min, max + 1)); }
 inline glm::vec3 RandomUnitVector() 
 {
 	while (true) 

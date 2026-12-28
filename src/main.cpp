@@ -51,6 +51,8 @@ static Scene CreateScene()
     auto material3 = std::make_shared<Metal>(glm::vec3(0.7, 0.6, 0.5), 0.0);
     scene.Add(std::make_shared<Sphere>(glm::vec3(4, 1, 0), 1.0, material3));
 
+    scene.BuildBVH();
+
     return scene;
 }
 static Camera CreateCamera()

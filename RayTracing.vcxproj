@@ -192,6 +192,8 @@
     <ClInclude Include="src\Renderer\CPURayTracePass.h" />
     <ClInclude Include="src\Renderer\FrameData.h" />
     <ClInclude Include="src\Renderer\Renderer.h" />
+    <ClInclude Include="src\Scene\AABB.h" />
+    <ClInclude Include="src\Scene\BVH.h" />
     <ClInclude Include="src\Scene\Camera.h" />
     <ClInclude Include="src\Scene\Common.h" />
     <ClInclude Include="src\Scene\Hittable.h" />

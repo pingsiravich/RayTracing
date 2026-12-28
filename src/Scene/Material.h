@@ -45,7 +45,7 @@ class Metal : public Material
 		}
 		virtual bool Scatter(const Ray& rayIn, const HitRecord& hitRecord, glm::vec3& color, Ray& scatter) const override
 		{
-			glm::vec3 reflected = glm::reflect(rayIn.Direction(), hitRecord.normal);
+			glm::vec3 reflected = glm::normalize(glm::reflect(rayIn.Direction(), hitRecord.normal));
 			reflected = reflected + m_Fuzz * RandomUnitVector();
 			scatter = Ray(hitRecord.point, reflected);
 			color = m_Albedo;

@@ -3,6 +3,7 @@
 #include <memory>
 #include "Core/Ray.h"
 #include "Scene/Interval.h"
+#include "Scene/AABB.h"
 
 class Material;
 
@@ -26,6 +27,7 @@ class Hittable
 	public:
 		virtual ~Hittable() = default;
 		virtual bool Hit(const Ray& r, Interval interval, HitRecord& rec) const = 0;
+		virtual AABB BoundingBox() const = 0;
 };
 
 class Sphere : public Hittable
@@ -34,6 +36,9 @@ class Sphere : public Hittable
 		Sphere(const glm::vec3& center, float radius, std::shared_ptr<Material> material)
 			: m_Center(center), m_Radius(radius), m_Material(material)
 		{
+			glm::vec3 min = center - glm::vec3(radius);
+			glm::vec3 max = center + glm::vec3(radius);
+			m_BoundingBox = AABB(min, max);
 		}
 		virtual bool Hit(const Ray& r, Interval interval, HitRecord& rec) const override
 		{
@@ -62,11 +67,13 @@ class Sphere : public Hittable
 			rec.material = m_Material.get();
 			return true;
 		}
+		virtual AABB BoundingBox() const override { return m_BoundingBox; }
 
 	private:
 		glm::vec3 m_Center;
 		float m_Radius;
 		std::shared_ptr<Material> m_Material;
+		AABB m_BoundingBox;
 };
 
 class HittableList : public Hittable
@@ -74,12 +81,18 @@ class HittableList : public Hittable
 	public:
 		HittableList() = default;
 		HittableList(const std::vector<std::shared_ptr<Hittable>>& objects)
-			: m_Objects(objects) 
 		{
+			for (const auto& object : objects)
+				Add(object);
+		}
+		HittableList(const std::shared_ptr<Hittable>& object)
+		{
+			Add(object);
 		}
 		void Add(const std::shared_ptr<Hittable>& object)
 		{
 			m_Objects.push_back(object);
+			m_BoundingBox = AABB(m_BoundingBox, object->BoundingBox());
 		}
 		virtual bool Hit(const Ray& r, Interval interval, HitRecord& rec) const override
 		{
@@ -97,6 +110,10 @@ class HittableList : public Hittable
 			}
 			return hitAnything;
 		}
+		virtual AABB BoundingBox() const override { return m_BoundingBox; }
+		const std::vector<std::shared_ptr<Hittable>>& Objects() const { return m_Objects; }
+		std::vector<std::shared_ptr<Hittable>>& Objects() { return m_Objects; }
 	private:
 		std::vector<std::shared_ptr<Hittable>> m_Objects;
+		AABB m_BoundingBox;
 };
