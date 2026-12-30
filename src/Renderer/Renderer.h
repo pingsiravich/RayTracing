@@ -19,6 +19,9 @@ class Renderer
         void SetCamera(const Camera& camera) { m_RayTracePass.SetCamera(camera); }
         void BeginUI() { m_ImGuiLayer.BeginFrame(); }
         void DrawFrame();
+
+        uint32_t SampleCount() const { return m_RayTracePass.SampleCount(); }
+		RenderProgress Progress() const { return m_RayTracePass.RenderProgress(); }
     
     private:
         void CreateFrames();

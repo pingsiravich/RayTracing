@@ -4,6 +4,7 @@
 #include <algorithm>
 #include <execution>
 #include <numeric>
+#include <chrono>
 #include <glm/gtc/packing.hpp>
 
 #include "Core/Ray.h"
@@ -50,6 +51,8 @@ CPURayTracer::~CPURayTracer()
 void CPURayTracer::Start(const Scene& scene, const Camera& camera)
 {
 	Stop();
+	m_SampleCount = 0;
+	m_StartTime = std::chrono::steady_clock::now();
 	m_Worker = std::jthread([this, scene, camera](std::stop_token stopToken)
 		{
 			Run(stopToken, scene, camera);
@@ -78,8 +81,13 @@ void CPURayTracer::Run(std::stop_token stopToken, const Scene& scene, const Came
 	const RayGenerator rays(camera, m_RenderSetting.width, m_RenderSetting.height);
 	std::vector<glm::vec3> sumColor(m_RenderSetting.width * m_RenderSetting.height, glm::vec3(0.0f));
 
+	float totalMs = 0.0f;
 	for (size_t pass = 1; pass <= m_RenderSetting.samples; pass++)
-	{
+	{		
+		if (stopToken.stop_requested())
+			return;
+
+		const auto start = std::chrono::high_resolution_clock::now();
 		std::for_each(std::execution::par, m_Rows.begin(), m_Rows.end(), [&](uint32_t y)
 			{
 				for (size_t x = 0; x < m_RenderSetting.width; ++x)
@@ -91,6 +99,8 @@ void CPURayTracer::Run(std::stop_token stopToken, const Scene& scene, const Came
 					m_Back.pixels[pixelIndex] = glm::packHalf4x16(glm::vec4(color, 1.0f));
 				}
 			});
+		const float passMs = std::chrono::duration<float, std::milli>(std::chrono::high_resolution_clock::now() - start).count();
+		totalMs += passMs;
 
 		{
 			std::lock_guard<std::mutex> lock(m_Mutex);
@@ -98,7 +108,9 @@ void CPURayTracer::Run(std::stop_token stopToken, const Scene& scene, const Came
 			m_HasNewImage = true;
 		}
 
+		m_SampleCount = pass;
 		if (stopToken.stop_requested())
 			return;
 	}
+	m_FinishTime = std::chrono::steady_clock::now();
 }

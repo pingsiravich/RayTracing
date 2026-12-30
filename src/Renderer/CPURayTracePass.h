@@ -18,6 +18,8 @@ class CPURayTracePass
 
         void Record(VkCommandBuffer cmd, uint32_t frameIndex);
         const Texture& OutputTexture() const { return m_OutputTexture; }
+        uint32_t SampleCount() const { return m_RayTracer.SampleCount(); }
+		RenderProgress RenderProgress() const { return m_RayTracer.RenderProgress(); }
 
     private:
         Scene m_Scene;

@@ -12,6 +12,9 @@ ImGuiLayer::ImGuiLayer(const VulkanContext& ctx, const Window& window, VkRenderP
 	ImGui::CreateContext();
 	ImGui::StyleColorsDark();
 
+	// TODO: Shouldn't hardcode the font scale
+	ImGui::GetIO().FontGlobalScale = 1.5f;
+
 	for (ImVec4& color : ImGui::GetStyle().Colors)
 		color = ImVec4(std::pow(color.x, 2.2f), std::pow(color.y, 2.2f), std::pow(color.z, 2.2f), color.w);
 

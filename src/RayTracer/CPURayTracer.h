@@ -3,11 +3,20 @@
 #include <mutex>
 #include <vector>
 #include <thread>
+#include <atomic>
+#include <chrono>
 
 #include "Core/Image.h"
 #include "Scene/RenderSetting.h"
 #include "Scene/Scene.h"
 #include "Scene/Camera.h"
+
+struct RenderProgress
+{
+	uint32_t samples = 0;
+	std::chrono::steady_clock::time_point startTime;
+	std::chrono::steady_clock::time_point finishTime;
+};
 
 class CPURayTracer
 {
@@ -19,6 +28,15 @@ class CPURayTracer
 		void Stop();
 
 		const Image* LatestImage();
+		uint32_t SampleCount() const { return m_SampleCount; }
+		RenderProgress RenderProgress() const 
+		{ 
+			return {
+				.samples = m_SampleCount,
+				.startTime = m_StartTime,
+				.finishTime = m_FinishTime
+			};
+		}
 
 	private:
 		void Run(std::stop_token stopToken, const Scene& scene, const Camera& camera);
@@ -33,4 +51,8 @@ class CPURayTracer
 		
 		std::jthread m_Worker;
 		std::vector<uint32_t> m_Rows;
+
+		std::atomic<uint32_t> m_SampleCount = 0;
+		std::chrono::steady_clock::time_point m_StartTime;
+		std::atomic<std::chrono::steady_clock::time_point> m_FinishTime;
 };

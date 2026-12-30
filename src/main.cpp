@@ -3,6 +3,7 @@
 
 #include "Renderer/Renderer.h"
 #include "Scene/Material.h"
+#include "UI/RenderPanel.h"
 #include <imgui/imgui.h>
 
 static Scene CreateScene()
@@ -69,7 +70,8 @@ int main()
 	try
 	{
 		Window window(IMG_WIDTH, IMG_HEIGHT, "RayTracing");
-		Renderer renderer(window, RenderSetting{ .width = IMG_WIDTH, .height = IMG_HEIGHT }, CreateScene(), CreateCamera());
+        RenderSetting setting{ .width = IMG_WIDTH, .height = IMG_HEIGHT }; 
+		Renderer renderer(window, setting, CreateScene(), CreateCamera());
 
 		while (!window.ShouldClose())
 		{
@@ -82,7 +84,14 @@ int main()
 			}
 
             renderer.BeginUI();
-            ImGui::ShowDemoWindow();
+            const RenderProgress p = renderer.Progress();
+            DrawRenderPanel(RenderStats
+                {
+                    .samples = renderer.SampleCount(),
+                    .maxSamples = setting.samples,
+                    .startTime = p.startTime,
+                    .finishTime = p.finishTime
+            });
 			renderer.DrawFrame();
 		}
 	}
