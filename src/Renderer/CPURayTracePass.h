@@ -15,6 +15,7 @@ class CPURayTracePass
         
         void SetScene(const Scene& scene);
         void SetCamera(const Camera& camera);
+        void SetRenderSetting(const RenderSetting& setting);
 
         void Record(VkCommandBuffer cmd, uint32_t frameIndex);
         bool Resize(VkExtent2D newSize);
@@ -28,6 +29,7 @@ class CPURayTracePass
 
         Scene m_Scene;
         Camera m_Camera;
+		RenderSetting m_RenderSetting;
 		bool m_ResetAccumulation = true;
         Texture m_OutputTexture;
         std::array<Buffer, MAX_FRAMES_IN_FLIGHT> m_Staging;

@@ -17,11 +17,13 @@ class Renderer
 
         void SetScene(const Scene& scene) { m_RayTracePass.SetScene(scene); }
         void SetCamera(const Camera& camera) { m_RayTracePass.SetCamera(camera); }
+		void SetRenderSetting(const RenderSetting& setting) { m_RayTracePass.SetRenderSetting(setting); }
         void BeginUI() { m_ImGuiLayer.BeginFrame(); }
         void DrawFrame();
 
         uint32_t SampleCount() const { return m_RayTracePass.SampleCount(); }
 		RenderProgress Progress() const { return m_RayTracePass.RenderProgress(); }
+		VkExtent2D ImageExtent() const { return m_RayTracePass.OutputTexture().Extent(); }
     
     private:
         void CreateFrames();

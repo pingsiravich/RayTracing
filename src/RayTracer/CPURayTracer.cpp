@@ -13,7 +13,7 @@
 
 namespace
 {
-	glm::vec3 Trace(const Ray& r, uint32_t depth, const HittableList& world)
+	glm::vec3 Trace(const Ray& r, uint32_t depth, const Hittable& world)
 	{
 		if (depth <= 0)
 			return glm::vec3(0.0f, 0.0f, 0.0f);
@@ -44,11 +44,17 @@ CPURayTracer::~CPURayTracer()
 	Stop();
 }
 
-void CPURayTracer::Start(const Scene& scene, const Camera& camera)
+void CPURayTracer::Start(const Scene& scene, const Camera& camera, const RenderSetting& setting)
 {
 	Stop();
+	m_RenderSetting = setting;
 	m_SampleCount = 0;
 	m_StartTime = std::chrono::steady_clock::now();
+
+	// Set the latest image to black
+	std::fill(m_Latest.pixels.begin(), m_Latest.pixels.end(), 0);
+	m_HasNewImage = true;
+	
 	m_Worker = std::jthread([this, scene, camera](std::stop_token stopToken)
 		{
 			Run(stopToken, scene, camera);
@@ -105,7 +111,7 @@ void CPURayTracer::Run(std::stop_token stopToken, const Scene& scene, const Came
 				for (size_t x = 0; x < m_Width; ++x)
 				{
 					const size_t pixelIndex = y * m_Width + x;
-					sumColor[pixelIndex] += Trace(rays.GetRay(static_cast<float>(x), static_cast<float>(y)), m_RenderSetting.maxDepth, scene.World());
+					sumColor[pixelIndex] += Trace(rays.GetRay(static_cast<float>(x), static_cast<float>(y)), m_RenderSetting.maxDepth, scene.World(m_RenderSetting.useBVH));
 
 					glm::vec3 color = sumColor[pixelIndex] / static_cast<float>(pass);
 					m_Back.pixels[pixelIndex] = glm::packHalf4x16(glm::vec4(color, 1.0f));

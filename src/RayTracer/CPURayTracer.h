@@ -24,7 +24,7 @@ class CPURayTracer
 		CPURayTracer(const RenderSetting& renderSetting, uint32_t width, uint32_t height);
 		~CPURayTracer();
 
-		void Start(const Scene& scene, const Camera& camera);
+		void Start(const Scene& scene, const Camera& camera, const RenderSetting& setting);
 		void Stop();
 		void Resize(uint32_t width, uint32_t height);
 

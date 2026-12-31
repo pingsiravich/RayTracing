@@ -71,6 +71,7 @@ int main()
 	{
 		Window window(IMG_WIDTH, IMG_HEIGHT, "RayTracing");
         RenderSetting setting;
+		RenderStats stats;
 		Renderer renderer(window, setting, CreateScene(), CreateCamera());
 
 		while (!window.ShouldClose())
@@ -85,14 +86,18 @@ int main()
 
             renderer.BeginUI();
             const RenderProgress p = renderer.Progress();
-            DrawRenderPanel(RenderStats
-                {
-                    .samples = renderer.SampleCount(),
-                    .maxSamples = setting.samples,
-                    .startTime = p.startTime,
-                    .finishTime = p.finishTime
-            });
-			renderer.DrawFrame();
+			const VkExtent2D extent = renderer.ImageExtent();
+			stats.samples = renderer.SampleCount();
+			stats.maxSamples = setting.samples;
+            stats.width = extent.width;
+			stats.height = extent.height;
+			stats.startTime = p.startTime;
+			stats.finishTime = p.finishTime;
+
+            DrawRenderPanel(stats, setting);
+			renderer.SetRenderSetting(setting);
+
+            renderer.DrawFrame();
 		}
 	}
 	catch (const std::exception& e)

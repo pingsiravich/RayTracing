@@ -7,6 +7,7 @@ static constexpr VkFormat RAY_TRACE_FORMAT = VK_FORMAT_R16G16B16A16_SFLOAT;
 
 CPURayTracePass::CPURayTracePass(const VulkanContext& ctx, const RenderSetting& renderSetting, VkExtent2D extent)
 	: m_Context(ctx),
+	m_RenderSetting(renderSetting),
 	m_OutputTexture(ctx, extent, RAY_TRACE_FORMAT, VK_IMAGE_USAGE_SAMPLED_BIT | VK_IMAGE_USAGE_TRANSFER_DST_BIT),
 	m_RayTracer(renderSetting, extent.width, extent.height)
 {
@@ -24,11 +25,18 @@ void CPURayTracePass::SetCamera(const Camera& camera)
 	m_Camera = camera;
 	m_ResetAccumulation = true;
 }
+void CPURayTracePass::SetRenderSetting(const RenderSetting& setting)
+{
+	if (m_RenderSetting == setting)
+		return;
+	m_RenderSetting = setting;
+	m_ResetAccumulation = true;
+}
 
 void CPURayTracePass::Record(VkCommandBuffer cmd, uint32_t frameIndex)
 {
 	if (std::exchange(m_ResetAccumulation, false))
-		m_RayTracer.Start(m_Scene, m_Camera);
+		m_RayTracer.Start(m_Scene, m_Camera, m_RenderSetting);
 
 	const Image* image = m_RayTracer.LatestImage();
 	if (!image)
