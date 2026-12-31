@@ -5,12 +5,13 @@
 
 static constexpr VkFormat RAY_TRACE_FORMAT = VK_FORMAT_R16G16B16A16_SFLOAT;
 
-CPURayTracePass::CPURayTracePass(const VulkanContext& ctx, const RenderSetting& renderSetting)
-	: m_OutputTexture(ctx, { renderSetting.width, renderSetting.height }, RAY_TRACE_FORMAT, VK_IMAGE_USAGE_SAMPLED_BIT | VK_IMAGE_USAGE_TRANSFER_DST_BIT),
-	m_RayTracer(renderSetting)
+CPURayTracePass::CPURayTracePass(const VulkanContext& ctx, const RenderSetting& renderSetting, VkExtent2D extent)
+	: m_Context(ctx),
+	m_OutputTexture(ctx, extent, RAY_TRACE_FORMAT, VK_IMAGE_USAGE_SAMPLED_BIT | VK_IMAGE_USAGE_TRANSFER_DST_BIT),
+	m_RayTracer(renderSetting, extent.width, extent.height)
 {
 	for (Buffer& staging : m_Staging)
-		staging = CreateStagingBuffer(ctx, renderSetting.width * renderSetting.height * sizeof(glm::vec4));
+		staging = CreateStagingBuffer(ctx, extent.width * extent.height * sizeof(glm::vec4));
 }
 
 void CPURayTracePass::SetScene(const Scene& scene)
@@ -36,4 +37,18 @@ void CPURayTracePass::Record(VkCommandBuffer cmd, uint32_t frameIndex)
 	const Buffer& staging = m_Staging[frameIndex];
 	memcpy(staging.Mapped(), image->pixels.data(), image->pixels.size() * sizeof(uint64_t));
 	m_OutputTexture.Upload(cmd, staging.Handle());
+}
+bool CPURayTracePass::Resize(VkExtent2D newSize)
+{
+	VkExtent2D currentSize = m_OutputTexture.Extent();
+	if (currentSize.width == newSize.width && currentSize.height == newSize.height)
+		return false;
+
+	for (Buffer& staging : m_Staging)
+		staging = CreateStagingBuffer(m_Context, newSize.width * newSize.height * sizeof(glm::vec4));
+
+	m_OutputTexture = Texture(m_Context, newSize, RAY_TRACE_FORMAT, VK_IMAGE_USAGE_SAMPLED_BIT | VK_IMAGE_USAGE_TRANSFER_DST_BIT);
+	m_RayTracer.Resize(newSize.width, newSize.height);
+	m_ResetAccumulation = true;
+	return true;
 }

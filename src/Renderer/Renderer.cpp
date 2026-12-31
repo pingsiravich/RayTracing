@@ -11,7 +11,7 @@ Renderer::Renderer(Window& window, const RenderSetting& renderSettings, const Sc
 	, m_VulkanContext(window)
 	, m_Swapchain(m_VulkanContext, window)
 	, m_Pipeline(m_VulkanContext, m_Swapchain.RenderPass(), "Shaders/vert.spv", "Shaders/frag.spv", presentBindings)
-	, m_RayTracePass(m_VulkanContext, renderSettings)
+	, m_RayTracePass(m_VulkanContext, renderSettings, m_Swapchain.Extent())
 	, m_ImGuiLayer(m_VulkanContext, window, m_Swapchain.RenderPass())
 {
 	CreateFrames();
@@ -40,7 +40,7 @@ void Renderer::DrawFrame()
 	uint32_t imageIndex;
 	if (!m_Swapchain.Acquire(frame.imageAvailableSemaphore, imageIndex))
 	{
-		m_Swapchain.Recreate();
+		HandleResize();
 		return;
 	}
 	vkResetFences(m_VulkanContext.Device(), 1, &frame.inFlightFence);
@@ -50,7 +50,7 @@ void Renderer::DrawFrame()
 	
 	const bool upToDate = m_Swapchain.Present(imageIndex);
 	if (m_Window.ConsumeResized() || !upToDate)
-		m_Swapchain.Recreate();
+		HandleResize();
 
 	m_CurrentFrame = (m_CurrentFrame + 1) % MAX_FRAMES_IN_FLIGHT;
 }
@@ -94,21 +94,7 @@ void Renderer::CreateDescriptorSet()
 	allocInfo.pSetLayouts = layouts;
 	VK_CALL(vkAllocateDescriptorSets(m_VulkanContext.Device(), &allocInfo, &m_DescriptorSet));
 
-	const Texture& outputTexture = m_RayTracePass.OutputTexture();
-	VkDescriptorImageInfo imageInfo{};
-	imageInfo.sampler = outputTexture.Sampler();
-	imageInfo.imageView = outputTexture.View();
-	imageInfo.imageLayout = VK_IMAGE_LAYOUT_SHADER_READ_ONLY_OPTIMAL;
-
-	VkWriteDescriptorSet descriptorWrite{};
-	descriptorWrite.sType = VK_STRUCTURE_TYPE_WRITE_DESCRIPTOR_SET;
-	descriptorWrite.dstSet = m_DescriptorSet;
-	descriptorWrite.dstBinding = 0;
-	descriptorWrite.dstArrayElement = 0;
-	descriptorWrite.descriptorType = VK_DESCRIPTOR_TYPE_COMBINED_IMAGE_SAMPLER;
-	descriptorWrite.descriptorCount = 1;
-	descriptorWrite.pImageInfo = &imageInfo;
-	vkUpdateDescriptorSets(m_VulkanContext.Device(), 1, &descriptorWrite, 0, nullptr);
+	UpdateDescriptorSet();
 }
 void Renderer::RecordCommand(const FrameData& frame, uint32_t imageIndex)
 {
@@ -172,4 +158,29 @@ void Renderer::Submit(const FrameData& frame, uint32_t imageIndex)
 	submitInfo.signalSemaphoreCount = 1;
 	submitInfo.pSignalSemaphores = &renderFinished;
 	VK_CALL(vkQueueSubmit(m_VulkanContext.GraphicsQueue(), 1, &submitInfo, frame.inFlightFence));
+}
+
+void Renderer::HandleResize()
+{
+	m_Swapchain.Recreate();
+	if (m_RayTracePass.Resize(m_Swapchain.Extent()))
+		UpdateDescriptorSet();
+}
+void Renderer::UpdateDescriptorSet()
+{
+	const Texture& outputTexture = m_RayTracePass.OutputTexture();
+	VkDescriptorImageInfo imageInfo{};
+	imageInfo.sampler = outputTexture.Sampler();
+	imageInfo.imageView = outputTexture.View();
+	imageInfo.imageLayout = VK_IMAGE_LAYOUT_SHADER_READ_ONLY_OPTIMAL;
+
+	VkWriteDescriptorSet descriptorWrite{};
+	descriptorWrite.sType = VK_STRUCTURE_TYPE_WRITE_DESCRIPTOR_SET;
+	descriptorWrite.dstSet = m_DescriptorSet;
+	descriptorWrite.dstBinding = 0;
+	descriptorWrite.dstArrayElement = 0;
+	descriptorWrite.descriptorType = VK_DESCRIPTOR_TYPE_COMBINED_IMAGE_SAMPLER;
+	descriptorWrite.descriptorCount = 1;
+	descriptorWrite.pImageInfo = &imageInfo;
+	vkUpdateDescriptorSets(m_VulkanContext.Device(), 1, &descriptorWrite, 0, nullptr);
 }

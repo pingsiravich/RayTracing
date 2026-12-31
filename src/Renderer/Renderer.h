@@ -29,6 +29,9 @@ class Renderer
 		void RecordCommand(const FrameData& frame, uint32_t imageIndex);
 		void Submit(const FrameData& frame, uint32_t imageIndex);
 
+        void HandleResize();
+        void UpdateDescriptorSet();
+
         Window& m_Window;
 
         VulkanContext m_VulkanContext;

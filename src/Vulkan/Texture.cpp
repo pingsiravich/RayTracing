@@ -51,6 +51,9 @@ Texture::Texture(const VulkanContext& context, VkExtent2D extent, VkFormat forma
 }
 Texture::~Texture()
 {
+	if (!m_Device)
+		return;
+
 	vkDestroySampler(m_Device, m_Sampler, nullptr);
 	vkDestroyImageView(m_Device, m_View, nullptr);
 	vkDestroyImage(m_Device, m_Image, nullptr);
@@ -72,4 +75,14 @@ void Texture::Upload(VkCommandBuffer cmd, VkBuffer staging) const
 	TransitionImageLayout(cmd, m_Image, VK_IMAGE_LAYOUT_SHADER_READ_ONLY_OPTIMAL, VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL);
 	vkCmdCopyBufferToImage(cmd, staging, m_Image, VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL, 1, &region);
 	TransitionImageLayout(cmd, m_Image, VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL, VK_IMAGE_LAYOUT_SHADER_READ_ONLY_OPTIMAL);
+}
+
+void Texture::Swap(Texture& other) noexcept
+{
+	std::swap(m_Device, other.m_Device);
+	std::swap(m_Image, other.m_Image);
+	std::swap(m_Memory, other.m_Memory);
+	std::swap(m_View, other.m_View);
+	std::swap(m_Sampler, other.m_Sampler);
+	std::swap(m_Extent, other.m_Extent);
 }

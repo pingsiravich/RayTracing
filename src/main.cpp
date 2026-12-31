@@ -70,7 +70,7 @@ int main()
 	try
 	{
 		Window window(IMG_WIDTH, IMG_HEIGHT, "RayTracing");
-        RenderSetting setting{ .width = IMG_WIDTH, .height = IMG_HEIGHT }; 
+        RenderSetting setting;
 		Renderer renderer(window, setting, CreateScene(), CreateCamera());
 
 		while (!window.ShouldClose())

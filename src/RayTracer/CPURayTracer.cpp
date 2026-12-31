@@ -34,14 +34,10 @@ namespace
 	}
 }
 
-CPURayTracer::CPURayTracer(const RenderSetting& renderSetting)
-	: m_RenderSetting(renderSetting),
-	m_Back { renderSetting.width, renderSetting.height, std::vector<uint64_t>(renderSetting.width * renderSetting.height) },
-	m_Front { renderSetting.width, renderSetting.height, std::vector<uint64_t>(renderSetting.width * renderSetting.height) },
-	m_Latest { renderSetting.width, renderSetting.height, std::vector<uint64_t>(renderSetting.width * renderSetting.height) },
-	m_Rows(m_RenderSetting.height)
+CPURayTracer::CPURayTracer(const RenderSetting& renderSetting, uint32_t width, uint32_t height)
+	: m_RenderSetting(renderSetting)
 {
-	std::iota(m_Rows.begin(), m_Rows.end(), 0u);
+	Resize(width, height);
 }
 CPURayTracer::~CPURayTracer()
 {
@@ -65,6 +61,22 @@ void CPURayTracer::Stop()
 	m_Worker.request_stop();
 	m_Worker.join();
 }
+void CPURayTracer::Resize(uint32_t width, uint32_t height)
+{
+	Stop();
+
+	m_Width = width;
+	m_Height = height;
+
+	Image blankImage(width, height, std::vector<uint64_t>(width * height));
+	m_Back = blankImage;
+	m_Front = blankImage;
+	m_Latest = blankImage;
+	m_Rows.resize(height);
+	std::iota(m_Rows.begin(), m_Rows.end(), 0u);
+
+	m_HasNewImage = false;
+}
 
 const Image* CPURayTracer::LatestImage()
 {
@@ -78,27 +90,31 @@ const Image* CPURayTracer::LatestImage()
 
 void CPURayTracer::Run(std::stop_token stopToken, const Scene& scene, const Camera& camera)
 {
-	const RayGenerator rays(camera, m_RenderSetting.width, m_RenderSetting.height);
-	std::vector<glm::vec3> sumColor(m_RenderSetting.width * m_RenderSetting.height, glm::vec3(0.0f));
+	const RayGenerator rays(camera, m_Width, m_Height);
+	std::vector<glm::vec3> sumColor(m_Width * m_Height, glm::vec3(0.0f));
 
 	float totalMs = 0.0f;
 	for (size_t pass = 1; pass <= m_RenderSetting.samples; pass++)
-	{		
-		if (stopToken.stop_requested())
-			return;
-
+	{
 		const auto start = std::chrono::high_resolution_clock::now();
 		std::for_each(std::execution::par, m_Rows.begin(), m_Rows.end(), [&](uint32_t y)
 			{
-				for (size_t x = 0; x < m_RenderSetting.width; ++x)
+				if (stopToken.stop_requested())
+					return;
+
+				for (size_t x = 0; x < m_Width; ++x)
 				{
-					const size_t pixelIndex = y * m_RenderSetting.width + x;
+					const size_t pixelIndex = y * m_Width + x;
 					sumColor[pixelIndex] += Trace(rays.GetRay(static_cast<float>(x), static_cast<float>(y)), m_RenderSetting.maxDepth, scene.World());
 
 					glm::vec3 color = sumColor[pixelIndex] / static_cast<float>(pass);
 					m_Back.pixels[pixelIndex] = glm::packHalf4x16(glm::vec4(color, 1.0f));
 				}
 			});
+
+		if (stopToken.stop_requested())
+			return;
+
 		const float passMs = std::chrono::duration<float, std::milli>(std::chrono::high_resolution_clock::now() - start).count();
 		totalMs += passMs;
 
@@ -109,8 +125,6 @@ void CPURayTracer::Run(std::stop_token stopToken, const Scene& scene, const Came
 		}
 
 		m_SampleCount = pass;
-		if (stopToken.stop_requested())
-			return;
 	}
 	m_FinishTime = std::chrono::steady_clock::now();
 }

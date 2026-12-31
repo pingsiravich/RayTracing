@@ -8,8 +8,10 @@ class Texture
 		Texture(const VulkanContext& context, VkExtent2D extent, VkFormat format, VkImageUsageFlags usage);
 		~Texture();
 
-		Texture(Texture&& other) = delete;
-		Texture& operator=(Texture&& other) = delete;
+		Texture(const Texture& other) = delete;
+		Texture& operator=(const Texture& other) = delete;
+		Texture(Texture&& other) noexcept { Swap(other); };
+		Texture& operator=(Texture&& other) noexcept { Swap(other); return *this; }
 
 		void Upload(VkCommandBuffer cmd, VkBuffer staging) const;
 
@@ -19,6 +21,8 @@ class Texture
 		VkExtent2D Extent() const { return m_Extent; }
 
 	private:
+		void Swap(Texture& other) noexcept;
+
 		VkDevice m_Device = VK_NULL_HANDLE;
 		VkImage m_Image = VK_NULL_HANDLE;
 		VkDeviceMemory m_Memory = VK_NULL_HANDLE;

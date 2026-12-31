@@ -21,11 +21,12 @@ struct RenderProgress
 class CPURayTracer
 {
 	public:
-		CPURayTracer(const RenderSetting& renderSetting);
+		CPURayTracer(const RenderSetting& renderSetting, uint32_t width, uint32_t height);
 		~CPURayTracer();
 
 		void Start(const Scene& scene, const Camera& camera);
 		void Stop();
+		void Resize(uint32_t width, uint32_t height);
 
 		const Image* LatestImage();
 		uint32_t SampleCount() const { return m_SampleCount; }
@@ -42,6 +43,7 @@ class CPURayTracer
 		void Run(std::stop_token stopToken, const Scene& scene, const Camera& camera);
 
 		RenderSetting m_RenderSetting;
+		uint32_t m_Width = 0, m_Height = 0;
 		Image m_Back;
 		Image m_Front;
 
