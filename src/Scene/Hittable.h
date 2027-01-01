@@ -14,6 +14,7 @@ class HitRecord
 		glm::vec3 normal;
 		const Material* material = nullptr;
 		float t;
+		float u, v;
 		bool frontFace;
 		inline void SetFaceNormal(const Ray& r, const glm::vec3& outwardNormal)
 		{
@@ -64,12 +65,21 @@ class Sphere : public Hittable
 			rec.point = r.At(rec.t);
 			glm::vec3 outwardNormal = (rec.point - m_Center) / m_Radius;
 			rec.SetFaceNormal(r, outwardNormal);
+			GetSphereUV(outwardNormal, rec.u, rec.v);
 			rec.material = m_Material.get();
 			return true;
 		}
 		virtual AABB BoundingBox() const override { return m_BoundingBox; }
 
 	private:
+		void GetSphereUV(const glm::vec3& p, float& u, float& v) const
+		{
+			float theta = std::acos(-p.y);
+			float phi = std::atan2(-p.z, p.x) + pi;
+			u = phi / (2.0f * pi);
+			v = theta / pi;
+		}
+
 		glm::vec3 m_Center;
 		float m_Radius;
 		std::shared_ptr<Material> m_Material;

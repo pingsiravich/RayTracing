@@ -2,16 +2,16 @@
 
 #include "VulkanContext.h"
 
-class Texture
+class VulkanTexture
 {
 	public:
-		Texture(const VulkanContext& context, VkExtent2D extent, VkFormat format, VkImageUsageFlags usage);
-		~Texture();
+		VulkanTexture(const VulkanContext& context, VkExtent2D extent, VkFormat format, VkImageUsageFlags usage);
+		~VulkanTexture();
 
-		Texture(const Texture& other) = delete;
-		Texture& operator=(const Texture& other) = delete;
-		Texture(Texture&& other) noexcept { Swap(other); };
-		Texture& operator=(Texture&& other) noexcept { Swap(other); return *this; }
+		VulkanTexture(const VulkanTexture& other) = delete;
+		VulkanTexture& operator=(const VulkanTexture& other) = delete;
+		VulkanTexture(VulkanTexture&& other) noexcept { Swap(other); };
+		VulkanTexture& operator=(VulkanTexture&& other) noexcept { Swap(other); return *this; }
 
 		void Upload(VkCommandBuffer cmd, VkBuffer staging) const;
 
@@ -21,7 +21,7 @@ class Texture
 		VkExtent2D Extent() const { return m_Extent; }
 
 	private:
-		void Swap(Texture& other) noexcept;
+		void Swap(VulkanTexture& other) noexcept;
 
 		VkDevice m_Device = VK_NULL_HANDLE;
 		VkImage m_Image = VK_NULL_HANDLE;

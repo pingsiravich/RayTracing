@@ -3,15 +3,16 @@
 
 #include "Renderer/Renderer.h"
 #include "Scene/Material.h"
+#include "Scene/Texture.h"
 #include "UI/RenderPanel.h"
 #include <imgui/imgui.h>
 
-static Scene CreateScene()
+static Scene BounceSphereScene()
 {
     Scene scene;
 
-    auto ground_material = std::make_shared<Lambertian>(glm::vec3(0.5, 0.5, 0.5));
-    scene.Add(make_shared<Sphere>(glm::vec3(0, -1000, 0), 1000, ground_material));
+    auto checker = std::make_shared<CheckerTexture>(0.32, glm::vec3(.2, .3, .1), glm::vec3(.9, .9, .9));
+    scene.Add(std::make_shared<Sphere>(glm::vec3(0, -1000, 0), 1000, std::make_shared<Lambertian>(checker)));
 
     for (int a = -11; a < 11; a++) {
         for (int b = -11; b < 11; b++) {
@@ -57,9 +58,27 @@ static Scene CreateScene()
 
     return scene;
 }
-static Camera CreateCamera()
+static Scene CheckerSphereScene()
+{
+    Scene scene;
+
+    auto checker = std::make_shared<CheckerTexture>(0.32, glm::vec3(.2, .3, .1), glm::vec3(.9, .9, .9));
+
+    scene.Add(std::make_shared<Sphere>(glm::vec3(0, -10, 0), 10, make_shared<Lambertian>(checker)));
+    scene.Add(std::make_shared<Sphere>(glm::vec3(0, 10, 0), 10, make_shared<Lambertian>(checker)));
+    
+    scene.BuildBVH();
+
+    return scene;
+}
+
+static Camera BounceSphereCamera()
 {
 	return Camera(glm::vec3(13.0f, 2.0f, 3.0f), glm::vec3(0.0f, 0.0f, 0.0f), 20.0f);
+}
+static Camera CheckerSphereCamera()
+{
+    return Camera(glm::vec3(13.0f, 2.0f, 3.0f), glm::vec3(0.0f, 0.0f, 0.0f), 20.0f);
 }
 
 const uint32_t IMG_WIDTH = 1920;
@@ -72,7 +91,7 @@ int main()
 		Window window(IMG_WIDTH, IMG_HEIGHT, "RayTracing");
         RenderSetting setting;
 		RenderStats stats;
-		Renderer renderer(window, setting, CreateScene(), CreateCamera());
+		Renderer renderer(window, setting, CheckerSphereScene(), CheckerSphereCamera());
 
 		while (!window.ShouldClose())
 		{

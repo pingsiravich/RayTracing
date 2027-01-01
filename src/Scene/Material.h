@@ -2,6 +2,7 @@
 
 #include "Scene/Common.h"
 #include "Scene/Hittable.h"
+#include "Scene/Texture.h"
 
 class Material
 {
@@ -16,31 +17,49 @@ class Material
 
 };
 
+struct ColorInput
+{
+	glm::vec3 tint = glm::vec3(1.0f);
+	std::shared_ptr<Texture> texture;
+};
+
 class Lambertian : public Material
 {
 	public:
 		Lambertian(const glm::vec3& albedo)
-			: m_Albedo(albedo)
+			: m_Albedo{ albedo, nullptr }
 		{
 		}
+		Lambertian(std::shared_ptr<Texture> texture, const glm::vec3& albedo = glm::vec3(1.0f))
+			: m_Albedo{ albedo, std::move(texture) }
+		{
+		}
+
 		virtual bool Scatter(const Ray& rayIn, const HitRecord& hitRecord, glm::vec3& color, Ray& scatter) const override
 		{
 			glm::vec3 scatterDirection = hitRecord.normal + RandomUnitVector();
 			if (glm::dot(scatterDirection, scatterDirection) < 1e-8f)
 				scatterDirection = hitRecord.normal;
 			scatter = Ray(hitRecord.point, scatterDirection);
-			color = m_Albedo;
+			if(m_Albedo.texture)
+				color = m_Albedo.texture->Value(hitRecord.u, hitRecord.v, hitRecord.point) * m_Albedo.tint;
+			else
+				color = m_Albedo.tint;
 			return true;
 		}
 	private:
-		glm::vec3 m_Albedo;
+		ColorInput m_Albedo;
 };
 
 class Metal : public Material
 {
 	public:
 		Metal(const glm::vec3& albedo, float fuzz)
-			: m_Albedo(albedo), m_Fuzz(fuzz < 1.0f ? fuzz : 1.0f)
+			: m_Albedo{ albedo, nullptr }, m_Fuzz(fuzz < 1.0f ? fuzz : 1.0f)
+		{
+		}
+		Metal(std::shared_ptr<Texture> texture, float fuzz, const glm::vec3& albedo = glm::vec3(1.0f))
+			: m_Albedo{ albedo, std::move(texture) }, m_Fuzz(fuzz < 1.0f ? fuzz : 1.0f)
 		{
 		}
 		virtual bool Scatter(const Ray& rayIn, const HitRecord& hitRecord, glm::vec3& color, Ray& scatter) const override
@@ -48,11 +67,14 @@ class Metal : public Material
 			glm::vec3 reflected = glm::normalize(glm::reflect(rayIn.Direction(), hitRecord.normal));
 			reflected = reflected + m_Fuzz * RandomUnitVector();
 			scatter = Ray(hitRecord.point, reflected);
-			color = m_Albedo;
+			if (m_Albedo.texture)
+				color = m_Albedo.texture->Value(hitRecord.u, hitRecord.v, hitRecord.point) * m_Albedo.tint;
+			else
+				color = m_Albedo.tint;
 			return (glm::dot(scatter.Direction(), hitRecord.normal) > 0.0f);
 		}
 	private:
-		glm::vec3 m_Albedo;
+		ColorInput m_Albedo;
 		float m_Fuzz;
 };
 

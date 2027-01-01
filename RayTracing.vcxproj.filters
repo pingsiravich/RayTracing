@@ -108,7 +108,7 @@
     <ClInclude Include="src\Vulkan\Buffer.h">
       <Filter>Header Files</Filter>
     </ClInclude>
-    <ClInclude Include="src\Vulkan\Texture.h">
+    <ClInclude Include="src\Vulkan\VulkanTexture.h">
       <Filter>Header Files</Filter>
     </ClInclude>
     <ClInclude Include="src\Vulkan\Pipeline.h">
@@ -163,6 +163,9 @@
       <Filter>Header Files</Filter>
     </ClInclude>
     <ClInclude Include="src\UI\RenderPanel.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="src\Scene\Texture.h">
       <Filter>Header Files</Filter>
     </ClInclude>
   </ItemGroup>

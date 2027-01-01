@@ -211,11 +211,12 @@
     <ClInclude Include="src\Scene\Material.h" />
     <ClInclude Include="src\Scene\RenderSetting.h" />
     <ClInclude Include="src\Scene\Scene.h" />
+    <ClInclude Include="src\Scene\Texture.h" />
     <ClInclude Include="src\UI\RenderPanel.h" />
     <ClInclude Include="src\Vulkan\Buffer.h" />
     <ClInclude Include="src\Vulkan\Pipeline.h" />
     <ClInclude Include="src\Vulkan\Swapchain.h" />
-    <ClInclude Include="src\Vulkan\Texture.h" />
+    <ClInclude Include="src\Vulkan\VulkanTexture.h" />
     <ClInclude Include="src\Vulkan\VulkanContext.h" />
     <ClInclude Include="src\Vulkan\VulkanUtils.h" />
   </ItemGroup>

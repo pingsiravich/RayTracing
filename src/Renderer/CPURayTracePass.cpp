@@ -55,7 +55,7 @@ bool CPURayTracePass::Resize(VkExtent2D newSize)
 	for (Buffer& staging : m_Staging)
 		staging = CreateStagingBuffer(m_Context, newSize.width * newSize.height * sizeof(glm::vec4));
 
-	m_OutputTexture = Texture(m_Context, newSize, RAY_TRACE_FORMAT, VK_IMAGE_USAGE_SAMPLED_BIT | VK_IMAGE_USAGE_TRANSFER_DST_BIT);
+	m_OutputTexture = VulkanTexture(m_Context, newSize, RAY_TRACE_FORMAT, VK_IMAGE_USAGE_SAMPLED_BIT | VK_IMAGE_USAGE_TRANSFER_DST_BIT);
 	m_RayTracer.Resize(newSize.width, newSize.height);
 	m_ResetAccumulation = true;
 	return true;

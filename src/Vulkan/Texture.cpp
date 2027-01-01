@@ -1,7 +1,7 @@
-#include "Texture.h"
+#include "VulkanTexture.h"
 #include "VulkanUtils.h"
 
-Texture::Texture(const VulkanContext& context, VkExtent2D extent, VkFormat format, VkImageUsageFlags usage)
+VulkanTexture::VulkanTexture(const VulkanContext& context, VkExtent2D extent, VkFormat format, VkImageUsageFlags usage)
 	: m_Device(context.Device()), m_Extent(extent)
 {
 	VkImageCreateInfo imageInfo{};
@@ -49,7 +49,7 @@ Texture::Texture(const VulkanContext& context, VkExtent2D extent, VkFormat forma
 	TransitionImageLayout(cmd, m_Image, VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL, VK_IMAGE_LAYOUT_SHADER_READ_ONLY_OPTIMAL);
 	context.EndSingleTimeCommands(cmd);
 }
-Texture::~Texture()
+VulkanTexture::~VulkanTexture()
 {
 	if (!m_Device)
 		return;
@@ -60,7 +60,7 @@ Texture::~Texture()
 	vkFreeMemory(m_Device, m_Memory, nullptr);
 }
 
-void Texture::Upload(VkCommandBuffer cmd, VkBuffer staging) const
+void VulkanTexture::Upload(VkCommandBuffer cmd, VkBuffer staging) const
 {
 	VkBufferImageCopy region{};
 	region.bufferOffset = 0;
@@ -77,7 +77,7 @@ void Texture::Upload(VkCommandBuffer cmd, VkBuffer staging) const
 	TransitionImageLayout(cmd, m_Image, VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL, VK_IMAGE_LAYOUT_SHADER_READ_ONLY_OPTIMAL);
 }
 
-void Texture::Swap(Texture& other) noexcept
+void VulkanTexture::Swap(VulkanTexture& other) noexcept
 {
 	std::swap(m_Device, other.m_Device);
 	std::swap(m_Image, other.m_Image);

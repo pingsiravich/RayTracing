@@ -168,7 +168,7 @@ void Renderer::HandleResize()
 }
 void Renderer::UpdateDescriptorSet()
 {
-	const Texture& outputTexture = m_RayTracePass.OutputTexture();
+	const VulkanTexture& outputTexture = m_RayTracePass.OutputTexture();
 	VkDescriptorImageInfo imageInfo{};
 	imageInfo.sampler = outputTexture.Sampler();
 	imageInfo.imageView = outputTexture.View();

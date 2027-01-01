@@ -6,7 +6,7 @@
 #include "Renderer/FrameData.h"
 #include "Vulkan/Buffer.h"
 #include "Vulkan/VulkanContext.h"
-#include "Vulkan/Texture.h"
+#include "Vulkan/VulkanTexture.h"
 
 class CPURayTracePass
 {
@@ -20,7 +20,7 @@ class CPURayTracePass
         void Record(VkCommandBuffer cmd, uint32_t frameIndex);
         bool Resize(VkExtent2D newSize);
 
-        const Texture& OutputTexture() const { return m_OutputTexture; }
+        const VulkanTexture& OutputTexture() const { return m_OutputTexture; }
         uint32_t SampleCount() const { return m_RayTracer.SampleCount(); }
 		RenderProgress RenderProgress() const { return m_RayTracer.RenderProgress(); }
 
@@ -31,7 +31,7 @@ class CPURayTracePass
         Camera m_Camera;
 		RenderSetting m_RenderSetting;
 		bool m_ResetAccumulation = true;
-        Texture m_OutputTexture;
+        VulkanTexture m_OutputTexture;
         std::array<Buffer, MAX_FRAMES_IN_FLIGHT> m_Staging;
         CPURayTracer m_RayTracer;
 };
