@@ -180,6 +180,7 @@
     <ClCompile Include="src\Renderer\ImGuiLayer.cpp" />
     <ClCompile Include="src\Renderer\Renderer.cpp" />
     <ClCompile Include="src\UI\RenderPanel.cpp" />
+    <ClCompile Include="src\UI\ScenePanel.cpp" />
     <ClCompile Include="src\Vulkan\Buffer.cpp" />
     <ClCompile Include="src\Vulkan\Pipeline.cpp" />
     <ClCompile Include="src\Vulkan\Swapchain.cpp" />
@@ -211,8 +212,10 @@
     <ClInclude Include="src\Scene\Material.h" />
     <ClInclude Include="src\Scene\RenderSetting.h" />
     <ClInclude Include="src\Scene\Scene.h" />
+    <ClInclude Include="src\Scene\SceneLibrary.h" />
     <ClInclude Include="src\Scene\Texture.h" />
     <ClInclude Include="src\UI\RenderPanel.h" />
+    <ClInclude Include="src\UI\ScenePanel.h" />
     <ClInclude Include="src\Vulkan\Buffer.h" />
     <ClInclude Include="src\Vulkan\Pipeline.h" />
     <ClInclude Include="src\Vulkan\Swapchain.h" />

@@ -2,87 +2,29 @@
 #include <exception>
 
 #include "Renderer/Renderer.h"
-#include "Scene/Material.h"
-#include "Scene/Texture.h"
+#include "Scene/SceneLibrary.h"
 #include "UI/RenderPanel.h"
+#include "UI/ScenePanel.h"
 #include <imgui/imgui.h>
-
-static Scene BounceSphereScene()
-{
-    Scene scene;
-
-    auto checker = std::make_shared<CheckerTexture>(0.32, glm::vec3(.2, .3, .1), glm::vec3(.9, .9, .9));
-    scene.Add(std::make_shared<Sphere>(glm::vec3(0, -1000, 0), 1000, std::make_shared<Lambertian>(checker)));
-
-    for (int a = -11; a < 11; a++) {
-        for (int b = -11; b < 11; b++) {
-            auto choose_mat = Random();
-            glm::vec3 center(a + 0.9 * Random(), 0.2, b + 0.9 * Random());
-
-            if (glm::length(center - glm::vec3(4, 0.2, 0)) > 0.9) 
-            {
-                std::shared_ptr<Material> sphere_material;
-
-                if (choose_mat < 0.8) {
-                    // diffuse
-                    auto albedo = RandomVec3() * RandomVec3();
-                    sphere_material = std::make_shared<Lambertian>(albedo);
-                    scene.Add(std::make_shared<Sphere>(center, 0.2, sphere_material));
-                }
-                else if (choose_mat < 0.95) {
-                    // metal
-                    auto albedo = RandomVec3(0.5, 1);
-                    auto fuzz = Random(0, 0.5);
-                    sphere_material = std::make_shared<Metal>(albedo, fuzz);
-                    scene.Add(std::make_shared<Sphere>(center, 0.2, sphere_material));
-                }
-                else {
-                    // glass
-                    sphere_material = std::make_shared<Dielectric>(1.5);
-                    scene.Add(std::make_shared<Sphere>(center, 0.2, sphere_material));
-                }
-            }
-        }
-    }
-
-    auto material1 = std::make_shared<Dielectric>(1.5);
-    scene.Add(std::make_shared<Sphere>(glm::vec3(0, 1, 0), 1.0, material1));
-
-    auto material2 = std::make_shared<Lambertian>(glm::vec3(0.4, 0.2, 0.1));
-    scene.Add(std::make_shared<Sphere>(glm::vec3(-4, 1, 0), 1.0, material2));
-
-    auto material3 = std::make_shared<Metal>(glm::vec3(0.7, 0.6, 0.5), 0.0);
-    scene.Add(std::make_shared<Sphere>(glm::vec3(4, 1, 0), 1.0, material3));
-
-    scene.BuildBVH();
-
-    return scene;
-}
-static Scene CheckerSphereScene()
-{
-    Scene scene;
-
-    auto checker = std::make_shared<CheckerTexture>(0.32, glm::vec3(.2, .3, .1), glm::vec3(.9, .9, .9));
-
-    scene.Add(std::make_shared<Sphere>(glm::vec3(0, -10, 0), 10, make_shared<Lambertian>(checker)));
-    scene.Add(std::make_shared<Sphere>(glm::vec3(0, 10, 0), 10, make_shared<Lambertian>(checker)));
-    
-    scene.BuildBVH();
-
-    return scene;
-}
-
-static Camera BounceSphereCamera()
-{
-	return Camera(glm::vec3(13.0f, 2.0f, 3.0f), glm::vec3(0.0f, 0.0f, 0.0f), 20.0f);
-}
-static Camera CheckerSphereCamera()
-{
-    return Camera(glm::vec3(13.0f, 2.0f, 3.0f), glm::vec3(0.0f, 0.0f, 0.0f), 20.0f);
-}
 
 const uint32_t IMG_WIDTH = 1920;
 const uint32_t IMG_HEIGHT = 1080;
+
+static RenderStats CollectStats(const Renderer& renderer, const RenderSetting& setting)
+{
+	RenderStats stats;
+	const RenderProgress p = renderer.Progress();
+	const VkExtent2D extent = renderer.ImageExtent();
+
+	stats.samples = renderer.SampleCount();
+	stats.maxSamples = setting.samples;
+	stats.width = extent.width;
+	stats.height = extent.height;
+	stats.startTime = p.startTime;
+	stats.finishTime = p.finishTime;
+	
+	return stats;
+}
 
 int main()
 {
@@ -91,7 +33,9 @@ int main()
 		Window window(IMG_WIDTH, IMG_HEIGHT, "RayTracing");
         RenderSetting setting;
 		RenderStats stats;
-		Renderer renderer(window, setting, CheckerSphereScene(), CheckerSphereCamera());
+		int sceneIndex = 0;
+		SceneSetup currentScene = SCENES[sceneIndex].create();
+		Renderer renderer(window, setting, currentScene.scene, currentScene.camera);
 
 		while (!window.ShouldClose())
 		{
@@ -104,17 +48,18 @@ int main()
 			}
 
             renderer.BeginUI();
-            const RenderProgress p = renderer.Progress();
-			const VkExtent2D extent = renderer.ImageExtent();
-			stats.samples = renderer.SampleCount();
-			stats.maxSamples = setting.samples;
-            stats.width = extent.width;
-			stats.height = extent.height;
-			stats.startTime = p.startTime;
-			stats.finishTime = p.finishTime;
+			ImGui::Begin("Ray Tracing");
+            DrawRenderPanel(CollectStats(renderer, setting), setting);
+			const bool sceneChanged = DrawScenePanel(sceneIndex);
+			ImGui::End();
 
-            DrawRenderPanel(stats, setting);
 			renderer.SetRenderSetting(setting);
+			if (sceneChanged)
+			{
+				currentScene = SCENES[sceneIndex].create();
+				renderer.SetScene(currentScene.scene);
+				renderer.SetCamera(currentScene.camera);
+			}
 
             renderer.DrawFrame();
 		}
