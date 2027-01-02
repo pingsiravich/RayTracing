@@ -80,6 +80,20 @@ inline SceneSetup CheckerSphere()
     return { scene, camera };
 }
 
+inline SceneSetup Earth()
+{
+    Scene scene; 
+    auto earth_texture = std::make_shared<ImageTexture>("Textures/earthmap.jpg");
+    auto earth_surface = std::make_shared<Lambertian>(earth_texture);
+    auto globe = std::make_shared<Sphere>(glm::vec3(0, 0, 0), 2, earth_surface);
+	scene.Add(globe);
+    scene.BuildBVH();
+
+	Camera camera(glm::vec3(0.0f, 0.0f, 12.0f), glm::vec3(0.0f, 0.0f, 0.0f), 20.0f);
+
+	return { scene, camera };
+}
+
 struct SceneEntry
 {
     const char* name;
@@ -89,4 +103,5 @@ inline constexpr SceneEntry SCENES[] =
 {
     { "Bounce Sphere", BounceSphere },
     { "Checker Sphere", CheckerSphere },
+	{ "Earth", Earth },
 };

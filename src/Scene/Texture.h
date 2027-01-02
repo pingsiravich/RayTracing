@@ -1,7 +1,9 @@
 #pragma once
 
 #include <memory>
+#include <stdexcept>
 #include <GLM/glm.hpp>
+#include <stb/stb_image.h>
 
 class Texture
 {
@@ -48,4 +50,35 @@ class CheckerTexture : public Texture
 		float m_InverseScale;
 		std::shared_ptr<Texture> m_Even;
 		std::shared_ptr<Texture> m_Odd;
+};
+
+class ImageTexture : public Texture
+{
+	public:
+		ImageTexture(const std::string& filename)
+		{
+			m_Pixels = stbi_loadf(filename.c_str(), &m_Width, &m_Height, &m_Channels, 3);
+			if(!m_Pixels)
+				throw std::runtime_error("Failed to load texture image: " + filename);
+		}
+		~ImageTexture()
+		{
+			stbi_image_free(m_Pixels);
+		}
+		virtual glm::vec3 Value(float u, float v, const glm::vec3& p) const override
+		{
+			u = Interval(0.0f, 1.0f).Clamp(u);
+			v = 1.0f - Interval(0.0f, 1.0f).Clamp(v);
+
+			int i = std::min(static_cast<int>(u * m_Width), m_Width - 1);
+			int j = std::min(static_cast<int>(v * m_Height), m_Height - 1);
+			const float* pixel = m_Pixels + (j * m_Width + i) * 3;
+
+			return glm::vec3(pixel[0], pixel[1], pixel[2]);
+		}
+	private:
+		int m_Width;
+		int m_Height;
+		int m_Channels;
+		float* m_Pixels;
 };
